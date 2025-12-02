@@ -41,35 +41,33 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    #volumes:
+    volumes:
       # Django will collect static to STATIC_ROOT=/app/static-root
-     # - static-data:/app/static-root
+      - static-data:/app/static-root
     # We will not expose the application to the outside, only to nginx via network
     expose:
-      - "8000"
-    ports:
-      - "8000:8000" 
+      - "8000" 
     networks:
       - backend #Connect to the same network with DB
-    #  - frontend #Connect to the same network with Nginx
+      - frontend #Connect to the same network with Nginx
 
   # ==========================
   # NGINX FRONTEND / REVERSE PROXY
   # ==========================
-  #nginx:
-   # image: nginx:1.27
-    #container_name: gutendex-nginx
-    #depends_on:
-     # app:
-      #  condition: service_healthy
-    #ports:
-     # - "80:80"   # Users will access http://localhost/
-    #volumes:
-     # - static-data:/usr/share/nginx/html  #Static comes from the volume shared with the app
-     # - ./nginx.conf/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    #restart: unless-stopped #How to behave with the container when there is a fall
-    #networks:
-     # - frontend #Connect to the same network with app
+  nginx:
+    image: nginx:1.27
+    container_name: gutendex-nginx
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"   # Users will access http://localhost/
+    volumes:
+      - static-data:/usr/share/nginx/html  #Static comes from the volume shared with the app
+      - ./nginx.conf/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped #How to behave with the container when there is a fall
+    networks:
+      - frontend #Connect to the same network with app
     
 
 # ==========================
@@ -77,12 +75,12 @@ services:
 # ==========================
 volumes:
   db-data:
- # static-data:
+  static-data:
 
 # ==========================
 # NETWORKS
 # ==========================
 networks:
   backend:   # DB <-> APP
- # frontend:  # APP <-> NGINX
+  frontend:  # APP <-> NGINX
 
