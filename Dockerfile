@@ -1,32 +1,41 @@
-# משתמשים ב-Python שמתאים ל-Django 1.11
+# Using Python compatible with Django 1.11
 FROM python:3.7-slim
 
-# לא לכתוב קבצי pyc ולראות לוגים אונליין
+# Best practices for Python in Docker
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# תיקיית העבודה בתוך הקונטיינר
+# Working directory inside the container
 WORKDIR /app
 
-# מתקינים netcat בשביל ה-wait-for-db
+# Install system libraries needed for psycopg2 + nc for DB checks
 RUN apt-get update && \
-    apt-get install -y netcat && \
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        libpq-dev \
+        netcat-openbsd \
+        curl && \
     rm -rf /var/lib/apt/lists/*
 
-# מתקינים תלויות
+# Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# מעתיקים את שאר הפרויקט (books, gutendex, static, catalog_files וכו')
-COPY . .
+# Copy project files (minimal but enough for Django to run)
+COPY manage.py .
+COPY books ./books
+COPY gutendex ./gutendex
+COPY catalog_files ./catalog_files
+COPY license .
+COPY .env /app/
 
-# מעתיקים את ה-entrypoint ומוודאים שהוא רץ
+# ENTRYPOINT script
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# הפורט שבו Django ירוץ
+# Django port
 EXPOSE 8000
 
-# מריצים את ה-entrypoint
+# Entry point
 ENTRYPOINT ["/entrypoint.sh"]
 
