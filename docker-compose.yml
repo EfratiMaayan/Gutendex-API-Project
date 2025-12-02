@@ -7,6 +7,7 @@ services:
   db:
     image: postgres:14
     container_name: gutendex-db
+    restart: unless-stopped #How to behave with the container when there is a fall
     env_file:
       - .env
     environment:
@@ -14,14 +15,15 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql/data # Name volumes
+    # We will check that the internal service is actually running and responding.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      interval: 10s # Run the healthcheck every 10 seconds
+      timeout: 5s # Fail if response takes longer than 5 seconds
+      retries: 5 # Mark container as unhealthy after 5 failures
     networks:
-      - backend
+      - backend #Connect to the same network with app
 
   # ==========================
   # DJANGO APP SERVICE
@@ -29,26 +31,27 @@ services:
   app:
     build: .
     container_name: gutendex-app
+    restart: unless-stopped #How to behave with the container when there is a fall
     env_file:
       - .env
     depends_on:
       db:
         condition: service_healthy
-    # חשוב: ה-ENTRYPOINT שלך כבר מחכה ל-DB, מריץ migrate, updatecatalog, collectstatic
+    # Make sure not only that the container is running, but that Django is responding to HTTP requests.
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000/books/ || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
     volumes:
-      # Django יאסוף סטטיק ל-STATIC_ROOT=/app/static-root
+      # Django will collect static to STATIC_ROOT=/app/static-root
       - static-data:/app/static-root
-    # לא נחשוף את ה-app החוצה, רק ל-nginx דרך רשת
+    # We will not expose the application to the outside, only to nginx via network
     expose:
       - "8000"
     networks:
-      - backend
-      - frontend
+      - backend #Connect to the same network with DB
+      - frontend #Connect to the same network with Nginx
 
   # ==========================
   # NGINX FRONTEND / REVERSE PROXY
@@ -60,14 +63,14 @@ services:
       app:
         condition: service_healthy
     ports:
-      - "80:80"   # המשתמשים ייגשו ל-http://localhost/
+      - "80:80"   # Users will access http://localhost/
     volumes:
-      # סטטיק מגיע מה-volume המשותף עם ה-app
-      - static-data:/usr/share/nginx/html
-      # קובץ קונפיגורציה של Nginx שתכתבי אחר-כך
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static-data:/usr/share/nginx/html  #Static comes from the volume shared with the app
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    restart: unless-stopped #How to behave with the container when there is a fall
     networks:
-      - frontend
+      - frontend #Connect to the same network with app
+    
 
 # ==========================
 # VOLUMES
