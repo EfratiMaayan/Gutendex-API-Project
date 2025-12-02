@@ -64,7 +64,7 @@ services:
       - "80:80"   # Users will access http://localhost/
     volumes:
       - static-data:/usr/share/nginx/html  #Static comes from the volume shared with the app
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx.conf/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     restart: unless-stopped #How to behave with the container when there is a fall
     networks:
       - frontend #Connect to the same network with app
