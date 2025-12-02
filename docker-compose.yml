@@ -16,9 +16,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - db-data:/var/lib/postgresql/data # Name volumes
-    # We will check that the internal service is actually running and responding.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} || exit 1"] #Makes sure the DB is ready to accept connections.
       interval: 10s # Run the healthcheck every 10 seconds
       timeout: 5s # Fail if response takes longer than 5 seconds
       retries: 5 # Mark container as unhealthy after 5 failures
@@ -37,9 +36,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Make sure not only that the container is running, but that Django is responding to HTTP requests.
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/books/ || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/books/ || exit 1"] #Makes sure that the Django server is already listening and returns 200.
       interval: 10s
       timeout: 5s
       retries: 5
