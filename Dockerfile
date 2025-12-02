@@ -34,6 +34,8 @@ COPY .env /app/
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
+RUN mkdir -p /app/static
+
 # Django port
 EXPOSE 8000
 
