@@ -27,7 +27,7 @@ COPY books ./books
 COPY gutendex ./gutendex
 COPY catalog_files ./catalog_files
 COPY license .
-COPY static ./static
+#COPY static ./static
 COPY .env /app/
 
 # ENTRYPOINT script
